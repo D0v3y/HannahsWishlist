@@ -766,6 +766,14 @@ dialog.sheet:focus { outline: none; } /* focused on open (autofocus) so Safari d
 .intro-steps strong { display: block; color: var(--ink); }
 .intro .hint { margin-bottom: 16px; }
 
+/* after the holidays: "Hast du das bekommen?" */
+.received { text-align: center; }
+.received img { width: 100%; height: 200px; margin: 10px 0 0; padding: 10px; border-radius: 14px; background: var(--media); object-fit: contain; }
+.received .reserve-wish { margin: 12px 0 8px; }
+.received .hint:last-child { margin-bottom: 14px; }
+.is-short .received img { display: none; }
+#received-dialog .sheet-foot .btn { flex: 1; }
+
 /* "Noch frei?" window: the question, then "check your inbox" */
 .reserve-wish { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .reserve-done { display: none; padding: 8px 0 14px; text-align: center; }

@@ -195,7 +195,7 @@ function takenMail(env, { firstName, wishName, by }) {
 
 // ─── Helpers ────────────────────────────────────────────────
 let schemaReady = false;
-async function database(env) {
+export async function database(env) {
   if (!schemaReady) {
     await env.DB.batch([
       env.DB.prepare(

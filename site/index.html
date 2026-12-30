@@ -298,6 +298,27 @@
     </footer>
   </dialog>
 
+  <!-- After the holidays: Hannah goes through the reserved gifts, one at a time -->
+  <dialog id="received-dialog" class="sheet sheet-small" aria-labelledby="received-title" autofocus>
+    <header class="sheet-head">
+      <h2 id="received-title">Hast du das bekommen?</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Später fragen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="sheet-body received">
+      <p id="received-count" class="hint"></p>
+      <img id="received-image" alt="" referrerpolicy="no-referrer" hidden>
+      <p id="received-wish" class="reserve-wish"></p>
+      <p class="hint">Bei „Ja“ wird der Wunsch von deiner Liste gelöscht, bei „Nein“ bleibt er stehen.</p>
+    </div>
+    <p id="received-error" class="form-error" role="alert" hidden></p>
+    <footer class="sheet-foot">
+      <button type="button" id="received-no" class="btn btn-soft">Nein</button>
+      <button type="button" id="received-yes" class="btn btn-primary">Ja, bekommen</button>
+    </footer>
+  </dialog>
+
   <template id="wish-template">
     <li class="wish">
       <div class="wish-media">

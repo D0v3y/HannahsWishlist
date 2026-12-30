@@ -29,6 +29,9 @@ run_worker_first = true # the Worker decides: API routes itself, everything else
 FIREBASE_PROJECT_ID = "hannahs-wishlist"
 GUEST_EMAIL = "gast@example.com"   # the shared guest account (same as site/config.js)
 OWNER_NAME = "Hannah"
+# From this moment Hannah is asked, gift by gift, whether she received what was reserved before it.
+# Move it to the next year for the next list - never earlier than the holidays, it would spoil surprises.
+ASK_RECEIVED_FROM = "2026-12-27T00:00:00+01:00"
 MAIL_FROM_NAME = "Hannahs Wunschliste"
 SUPPORT_EMAIL = "support@hannahswunschliste.com"
 HOME_FETCH_URL = "https://fetch.hannahswunschliste.com"   # the Raspberry Pi, via Cloudflare Tunnel
@@ -47,6 +50,7 @@ routes = [{ pattern = "test.hannahswunschliste.com", custom_domain = true }]
 FIREBASE_PROJECT_ID = "hannahs-wishlist-staging"   # the separate Firebase test project
 GUEST_EMAIL = "gast@example.com"
 OWNER_NAME = "Hannah"
+ASK_RECEIVED_FROM = "always"   # test copy: ask right after a gift was reserved
 MAIL_FROM_NAME = "Hannahs Wunschliste (Test)"
 SUPPORT_EMAIL = "support@hannahswunschliste.com"
 HOME_FETCH_URL = "https://fetch.hannahswunschliste.com"

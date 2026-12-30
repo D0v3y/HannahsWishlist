@@ -12,6 +12,9 @@ Hannah signs in with her own account to add, edit and remove wishes.
   Firebase, so Hannah never sees them; the answer only goes out by e-mail.
 - **Against double gifts:** guests get a note on every visit asking them to reserve before buying, and a wish's
   shop link stays locked on their device until they have checked that wish (tapping it points at the button).
+- **After the holidays (Hannah):** once `ASK_RECEIVED_FROM` (`wrangler.toml`) has passed, Hannah is asked about each
+  gift reserved before that day: received → the wish is deleted, not received → it stays (and stays reserved).
+  Set the date to after the next holidays for the next list.
 - **Price filter:** "Preis von … bis … €" above the list.
 
 ## How it's built

@@ -56,6 +56,8 @@ const state = {
   filter: { min: null, max: null }, // price range chosen by the viewer
   reserving: null, // the wish in the "Noch frei?" window
   checked: readChecked(), // wish id → when this device asked whether it is still free
+  receivedAsked: false, // Hannah is asked about received gifts once per visit
+  received: [], // ids of the reserved wishes still to ask about
   introShown: false, // the note for guests appears once per visit
 };
 
@@ -117,6 +119,8 @@ function onUserChanged(user) {
   state.stopWishes = null;
   if (!user) {
     state.wishes = [];
+    state.received = [];
+    state.receivedAsked = false;
     state.firstPaint = true;
     renderSkeleton();
     els.count.textContent = "";
@@ -128,6 +132,7 @@ function onUserChanged(user) {
     (wishes) => {
       state.wishes = wishes;
       renderWishes();
+      if (!isGuest(user)) askReceived(user);
     },
     (err) => {
       console.error(err);
@@ -298,6 +303,9 @@ function bindEvents() {
   $("#filter-min").addEventListener("input", onFilterInput);
   $("#filter-max").addEventListener("input", onFilterInput);
   $("#filter-reset").addEventListener("click", resetFilter);
+  $("#received-yes").addEventListener("click", () => answerReceived(true));
+  $("#received-no").addEventListener("click", () => answerReceived(false));
+  $("#received-image").addEventListener("error", (e) => (e.target.hidden = true));
   $("#intro-open").addEventListener("click", () => $("#intro-dialog").showModal());
   // closing the note draws the eye to the ball it can be reopened from
   $("#intro-dialog").addEventListener("close", () => {
@@ -730,6 +738,58 @@ function readStorage(key) {
 }
 function writeStorage(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode — fine */ }
+}
+
+// ─── After the holidays: "Hast du das bekommen?" (Hannah) ───
+// The server names the reserved wishes (never by whom) once the holidays are over, see
+// worker/received.js. Closing the window early just asks again about the rest next time.
+async function askReceived(user) {
+  if (state.receivedAsked) return;
+  state.receivedAsked = true;
+  try {
+    state.received = (await api("/api/received")).wishIds;
+  } catch (err) {
+    return console.warn("Received gifts:", err); // not important enough to bother her
+  }
+  if (!state.received.length) return;
+  for (let open; (open = document.querySelector("dialog[open]")); ) {
+    await new Promise((resolve) => open.addEventListener("close", resolve, { once: true }));
+  }
+  if (state.user === user) nextReceived();
+}
+
+function nextReceived() {
+  const dialog = $("#received-dialog");
+  state.received = state.received.filter((id) => state.wishes.some((w) => w.id === id)); // deleted meanwhile
+  const wish = state.wishes.find((w) => w.id === state.received[0]);
+  if (!wish) return dialog.close();
+  const left = state.received.length;
+  $("#received-count").textContent = left > 1 ? `Noch ${left} Geschenke` : "Letztes Geschenk";
+  $("#received-wish").textContent = wish.name;
+  const img = $("#received-image");
+  const image = safeImage(wish.image);
+  img.hidden = !image;
+  if (image) img.src = image;
+  else img.removeAttribute("src");
+  showError($("#received-error"), "");
+  if (!dialog.open) dialog.showModal();
+}
+
+async function answerReceived(received) {
+  const id = state.received[0];
+  const buttons = [$("#received-yes"), $("#received-no")];
+  buttons.forEach((b) => (b.disabled = true));
+  try {
+    if (received) await state.store.deleteWish(id);
+    else await api("/api/received", { method: "POST", body: { wishId: id } });
+    state.received = state.received.filter((other) => other !== id);
+    if ($("#received-dialog").open) nextReceived();
+  } catch (err) {
+    console.error(err);
+    showError($("#received-error"), "Das hat leider nicht geklappt. Bitte versuch es noch einmal.");
+  } finally {
+    buttons.forEach((b) => (b.disabled = false));
+  }
 }
 
 // ─── Saving & deleting ──────────────────────────────────────
