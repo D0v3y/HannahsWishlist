@@ -13,7 +13,7 @@ import { verifyUser } from "./auth.js";
 import { json } from "./http.js";
 import { isVestiaire, vestiaireDetails } from "./vestiaire.js";
 
-const BROWSER_HEADERS = {
+export const BROWSER_HEADERS = {
   "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
   Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
   "Accept-Language": "de-DE,de;q=0.9,en;q=0.5",
@@ -124,7 +124,7 @@ async function readHtml(target, html, preview = {}) {
 }
 
 // Only public http(s) pages. ALLOW_LOCAL is only set when testing on your own computer.
-function shopUrl(raw, env) {
+export function shopUrl(raw, env) {
   let url;
   try {
     url = new URL(raw);
@@ -219,7 +219,7 @@ function summarize(f, pageUrl) {
   return result;
 }
 
-const isVinted = (url) => /(^|\.)vinted\.[a-z.]+$/i.test(new URL(url).hostname);
+export const isVinted = (url) => /(^|\.)vinted\.[a-z.]+$/i.test(new URL(url).hostname);
 const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
 
 // ─── Price ──────────────────────────────────────────────────

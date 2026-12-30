@@ -17,7 +17,6 @@ export async function handleReceived(request, env) {
   const cutoff = askCutoff(env);
   if (!cutoff) return json({ wishIds: [] });
   const db = await database(env);
-  await db.prepare("CREATE TABLE IF NOT EXISTS received_answers (reservation_id TEXT PRIMARY KEY, answered_at INTEGER NOT NULL)").run();
   const { results } = await db
     .prepare(
       "SELECT id, wish_id FROM reservations WHERE status = 'confirmed' AND confirmed_at < ? AND id NOT IN (SELECT reservation_id FROM received_answers) ORDER BY confirmed_at",
@@ -49,7 +48,7 @@ function askCutoff(env) {
 
 // Which of these wishes are still on the list. Read with the visitor's own sign-in, so the
 // Firestore rules decide who gets an answer: null when this account may not read the list.
-async function existingWishes(env, ids, idToken) {
+export async function existingWishes(env, ids, idToken) {
   const base = env.FIRESTORE_URL || "https://firestore.googleapis.com"; // overridable only for local tests
   const root = `projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents`;
   const res = await fetch(`${base}/v1/${root}:batchGet`, {

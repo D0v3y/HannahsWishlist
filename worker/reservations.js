@@ -204,6 +204,8 @@ export async function database(env) {
       env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS one_reservation_per_wish ON reservations (wish_id) WHERE status = 'confirmed'"),
       env.DB.prepare("CREATE TABLE IF NOT EXISTS mail_log (email TEXT NOT NULL, ip TEXT NOT NULL, at INTEGER NOT NULL)"),
       env.DB.prepare("CREATE INDEX IF NOT EXISTS mail_log_at ON mail_log (at)"),
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS received_answers (reservation_id TEXT PRIMARY KEY, answered_at INTEGER NOT NULL)"), // received.js
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS link_checks (wish_id TEXT PRIMARY KEY, link TEXT NOT NULL, gone_count INTEGER NOT NULL, keep INTEGER NOT NULL, checked_at INTEGER NOT NULL, next_at INTEGER NOT NULL)"), // availability.js
     ]);
     schemaReady = true;
   }

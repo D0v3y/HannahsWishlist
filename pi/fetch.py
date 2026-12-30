@@ -8,7 +8,8 @@ then reads with its usual rules. Standard library only.
 
   GET /fetch?url=<shop page>      header  X-Fetch-Key: <shared key>
     200  the page (header X-Final-Url: address after redirects)
-    400  not a public web page · 403 wrong key · 502 shop refused or unreachable
+    400  not a public web page · 403 wrong key · 410 shop says the page is gone (404/410)
+    502  shop refused or unreachable (Cloudflare replaces the text of a 502 with its own)
 
 Safety: only public internet addresses are fetched. The check happens for the address
 actually connected to — on every redirect too — so nobody can use this to reach the
@@ -121,7 +122,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except NotPublic as err:
             return self.reply(400, str(err).encode())
         except urllib.error.HTTPError as err:
-            return self.reply(502, f"shop answered {err.code}".encode())
+            return self.reply(410 if err.code in (404, 410) else 502, f"shop answered {err.code}".encode())
         except (OSError, ValueError, http.client.HTTPException) as err:
             return self.reply(502, f"shop not reachable: {err}".encode())
         self.reply(200, body, {"Content-Type": content_type, "X-Final-Url": final_url})

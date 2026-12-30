@@ -25,6 +25,9 @@ directory = "./site"
 binding = "ASSETS"
 run_worker_first = true # the Worker decides: API routes itself, everything else from ./site
 
+[triggers]
+crons = ["*/5 * * * *"] # each run checks one shop link; every link comes up about once a day (both environments)
+
 [vars]
 FIREBASE_PROJECT_ID = "hannahs-wishlist"
 GUEST_EMAIL = "gast@example.com"   # the shared guest account (same as site/config.js)

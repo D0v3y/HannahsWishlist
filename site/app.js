@@ -41,6 +41,7 @@ const autofillAvailable = !isPreview; // needs our server, which preview mode do
 const AUTOFILL_HINT = autofillAvailable ? els.autofillStatus.textContent : ""; // empty hides the hint
 const RESERVER_KEY = "wishlist-reserver"; // remembers name + e-mail for the next reservation
 const CHECKED_KEY = "wishlist-checked"; // wishes this device has asked about — their shop links are unlocked
+const GONE_KEY = "wishlist-gone"; // guests: last known unavailable wishes, so they don't flash up first
 const EMAIL_PATTERN = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i; // same rule as the server
 
 const state = {
@@ -56,6 +57,7 @@ const state = {
   filter: { min: null, max: null }, // price range chosen by the viewer
   reserving: null, // the wish in the "Noch frei?" window
   checked: readChecked(), // wish id → when this device asked whether it is still free
+  gone: {}, // wish id → link the shop no longer offers (worker/availability.js)
   receivedAsked: false, // Hannah is asked about received gifts once per visit
   received: [], // ids of the reserved wishes still to ask about
   introShown: false, // the note for guests appears once per visit
@@ -114,6 +116,8 @@ function renderSkeleton() {
 function onUserChanged(user) {
   state.user = user;
   renderAuth();
+  state.gone = {};
+  if (user) loadGone(user);
   if (isGuest(user)) showIntro();
   state.stopWishes?.();
   state.stopWishes = null;
@@ -141,6 +145,23 @@ function onUserChanged(user) {
   );
 }
 
+async function loadGone(user) {
+  const guest = isGuest(user);
+  if (guest) state.gone = readStorage(GONE_KEY) || {};
+  try {
+    const { unavailable } = await api("/api/availability");
+    if (state.user !== user) return;
+    state.gone = Object.fromEntries(unavailable.map((w) => [w.id, w.link]));
+    if (guest) writeStorage(GONE_KEY, state.gone);
+    if (state.wishes.length) renderWishes();
+  } catch (err) {
+    console.warn("Availability:", err); // the list works without it
+  }
+}
+
+// Only while the wish still has that link: a new one counts as available until it was checked.
+const isGone = (wish) => Boolean(wish.link) && state.gone[wish.id] === wish.link;
+
 const isGuest = (user) => user?.email?.toLowerCase() === guestEmail.toLowerCase();
 
 // Guests get this note on every visit: check and reserve a gift before buying it.
@@ -161,7 +182,7 @@ function renderAuth() {
 }
 
 function renderWishes() {
-  const sorted = [...state.wishes].sort(
+  const sorted = state.wishes.filter((w) => !(isGuest(state.user) && isGone(w))).sort(
     (a, b) => Number(Boolean(b.top)) - Number(Boolean(a.top)) || (b.created ?? 0) - (a.created ?? 0),
   );
   const { min, max } = state.filter;
@@ -249,6 +270,18 @@ function wishCard(wish) {
   $(".wish-foot", card).hidden = !link && !hasPrice;
   if (link && !locked) card.querySelectorAll("a").forEach((a) => (a.href = link));
 
+  if (isGone(wish)) {
+    card.classList.add("is-gone");
+    $(".wish-gone", card).hidden = false;
+    $(".gone-link", card).addEventListener("click", () => {
+      openWishDialog(wish);
+      els.link.focus();
+      els.link.select();
+    });
+    $(".gone-delete", card).addEventListener("click", () => deleteWish(wish));
+    $(".gone-keep", card).addEventListener("click", () => keepWish(wish));
+  }
+
   const edit = $(".edit", card);
   const del = $(".delete", card);
   edit.setAttribute("aria-label", `„${wish.name}“ bearbeiten`);
@@ -270,6 +303,19 @@ function wishCard(wish) {
   }
   del.addEventListener("click", () => deleteWish(wish));
   return card;
+}
+
+// "Ist noch da": the check was wrong — show the wish to guests again and leave this link alone.
+async function keepWish(wish) {
+  try {
+    await api("/api/availability", { method: "POST", body: { wishId: wish.id } });
+    delete state.gone[wish.id];
+    renderWishes();
+    toast("Alles klar, der Wunsch bleibt sichtbar.");
+  } catch (err) {
+    console.error(err);
+    toast("Das hat leider nicht geklappt. Bitte versuch es noch einmal.");
+  }
 }
 
 // Someone tried the locked shop link: point them at the button they skipped.

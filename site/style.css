@@ -232,6 +232,15 @@ main {
 }
 .wish.is-top { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); }
 
+/* Hannah: the shop no longer has it (guests don't see these wishes at all) */
+.wish.is-gone { border: 2px solid var(--accent); }
+.wish.is-gone .wish-media { opacity: .55; }
+.wish-gone { margin-bottom: 6px; padding: 14px; border-radius: 14px; background: var(--accent-soft); text-align: center; }
+.wish-gone p { margin: 0 0 12px; color: var(--accent); font-weight: 600; line-height: 1.4; }
+.wish-gone-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.wish-gone-actions .btn { flex: 1; white-space: nowrap; }
+.wish-gone .link-btn { margin-top: 8px; }
+
 .wish-media {
   position: relative;
   aspect-ratio: 4 / 3;
